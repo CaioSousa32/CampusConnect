@@ -1,27 +1,42 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, StyleSheet, SafeAreaView, Image, Text, TextInput, TouchableOpacity,
   KeyboardAvoidingView, TouchableWithoutFeedback, Keyboard
 } from 'react-native';
 import BackButton from "@/components/BackButton2";
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { RFValue } from 'react-native-responsive-fontsize';
 
 export default function Hello() {
   const [name, setName] = useState('');
   const router = useRouter();
+  const params = useLocalSearchParams<{ name?: string }>();
+
+  useEffect(() => {
+    if (params.name) {
+      setName(params.name);
+    }
+  }, [params.name]);
 
   const handleEnter = async () => {
-    // Remover espaços em branco no final do nome
     const trimmedName = name.trim();
-    console.log(`Nome enviado: ${trimmedName}`);
 
-    // Salva o nome limpo (sem espaços no final) no AsyncStorage
-    await AsyncStorage.setItem('userName', trimmedName);
+    if (!trimmedName) return;
 
-    // Navega para a próxima tela com o nome
-    router.push({ pathname: "/Screens/Home", params: { name: trimmedName } });
+    try {
+      console.log(`Nome enviado: ${trimmedName}`);
+
+      await AsyncStorage.setItem('userName', trimmedName);
+      await AsyncStorage.setItem('hasCompletedOnboarding', 'true');
+
+      router.replace({
+        pathname: '/Screens/Home',
+        params: { name: trimmedName },
+      });
+    } catch (error) {
+      console.error('Erro ao salvar nome:', error);
+    }
   };
 
   const getGreeting = () => {
@@ -53,9 +68,12 @@ export default function Hello() {
               placeholder="Digite seu nome"
             />
             <TouchableOpacity
-              style={[styles.botao, { backgroundColor: name ? '#2A5A06' : '#ccc' }]}
+              style={[
+                styles.botao,
+                { backgroundColor: name.trim() ? '#2A5A06' : '#ccc' },
+              ]}
               onPress={handleEnter}
-              disabled={!name}
+              disabled={!name.trim()}
             >
               <Text style={styles.botaoText}>Entrar</Text>
             </TouchableOpacity>

@@ -157,54 +157,86 @@ export default function HomeScreen() {
   const saveUserIfNotExists = async () => {
     try {
       const db = getFirestore();
-      const userId = await DeviceInfo.getUniqueId();
-      const savedUserId = await AsyncStorage.getItem('@user_id');
-      const isUserCreated = await AsyncStorage.getItem('@user_created'); // Verifica se o usuário já foi registrado no Firestore
+      const auth = getAuth();
 
-      if (isUserCreated === 'true') {
-        console.log('✅ O usuário', userId, 'já foi registrado no Firestore.');
+      const deviceId = await DeviceInfo.getUniqueId();
+      const savedUserId = await AsyncStorage.getItem('@user_id');
+      const isUserCreated = await AsyncStorage.getItem('@user_created');
+
+      const currentUser = auth.currentUser;
+      const appUserName = await AsyncStorage.getItem('userName');
+
+      const userRef = doc(db, 'users', deviceId);
+
+      const userData = {
+        platform: DeviceInfo.getSystemName(),
+        model: DeviceInfo.getModel(),
+        authenticated: !!currentUser,
+        uid: currentUser?.uid || null,
+        email: currentUser?.email || null,
+        googleName: currentUser?.displayName || null,
+        userName: appUserName || null,
+      };
+
+      // Se já foi cadastrado e o usuário está deslogado,
+      // não precisamos consultar ou atualizar o Firestore.
+      if (
+        isUserCreated === 'true' &&
+        savedUserId === deviceId &&
+        !currentUser
+      ) {
+        console.log('✅ Usuário deslogado. Mantendo cadastro existente no Firestore.');
         return;
       }
 
-      if (savedUserId) {
-        console.log('🆔 ID do usuário já salvo no AsyncStorage:', savedUserId);
+      // Se já foi cadastrado e os dados não mudaram,
+      // não precisamos consultar novamente o Firestore.
+      if (isUserCreated === 'true' && savedUserId === deviceId) {
+        const savedUid = await AsyncStorage.getItem('@user_uid');
+        const savedUserName = await AsyncStorage.getItem('@user_name');
 
-        // Verifica se o usuário já existe no Firestore
-        const userRef = doc(db, 'users', savedUserId);
-        const docSnap = await getDoc(userRef);
+        const loginChanged = currentUser?.uid !== (savedUid || null);
+        const nameChanged = appUserName !== (savedUserName || null);
 
-        if (docSnap.exists) {
-          console.log('✅ Usuário já existe no Firestore!');
-          await AsyncStorage.setItem('@user_created', 'true'); // Marca o usuário como registrado
+        if (!loginChanged && !nameChanged) {
+          console.log('✅ Usuário já sincronizado. Nenhuma consulta necessária.');
           return;
-        } else {
-          console.log('⚠️ Usuário no AsyncStorage, mas não existe no Firestore');
         }
       }
 
-      // Se não houver ID salvo, ou se o ID no AsyncStorage não estiver no Firestore, cria um novo ID
-      console.log('🆔 Novo ID gerado:', userId);
-
-      // Salva o ID no AsyncStorage
-      await AsyncStorage.setItem('@user_id', userId);
-      console.log('📦 Novo ID registrado no AsyncStorage.');
-
-      // Verifica se o usuário já existe no Firestore
-      const userRef = doc(db, 'users', userId);
+      // Verifica o documento somente quando necessário
       const docSnap = await getDoc(userRef);
 
-      if (!docSnap.exists) {
-        // Se não existir, cria o documento no Firestore
-        await setDoc(userRef, {
-          createdAt: new Date(),
-          platform: DeviceInfo.getSystemName(),
-          model: DeviceInfo.getModel(),
-        });
-        console.log('✅ Usuário salvo no Firestore!');
-        await AsyncStorage.setItem('@user_created', 'true'); // Marca o usuário como registrado
+      if (docSnap.exists) {
+        const existingData = docSnap.data();
+
+        const needsUpdate =
+          existingData?.authenticated !== userData.authenticated ||
+          existingData?.uid !== userData.uid ||
+          existingData?.email !== userData.email ||
+          existingData?.googleName !== userData.googleName ||
+          existingData?.userName !== userData.userName;
+
+        if (needsUpdate) {
+          await setDoc(userRef, userData, { merge: true });
+          console.log('✅ Cadastro do dispositivo atualizado!');
+        } else {
+          console.log('✅ Dispositivo já registrado e atualizado.');
+        }
       } else {
-        console.log('⚠️ Usuário já existe no Firestore.');
+        await setDoc(userRef, {
+          ...userData,
+          createdAt: new Date(),
+        });
+
+        console.log('✅ Novo dispositivo registrado no Firestore!');
       }
+
+      // Só marca como cadastrado depois de confirmar a operação
+      await AsyncStorage.setItem('@user_id', deviceId);
+      await AsyncStorage.setItem('@user_created', 'true');
+      await AsyncStorage.setItem('@user_uid', currentUser?.uid || '');
+      await AsyncStorage.setItem('@user_name', appUserName || '');
 
     } catch (error) {
       console.error('❌ Erro ao salvar/verificar usuário:', error);

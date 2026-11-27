@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import {View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, SafeAreaView, Linking, Alert
+import {
+  View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, SafeAreaView, Linking, Alert
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import BackButton from '@/components/BackButton';
 import { RFValue } from "react-native-responsive-fontsize";
 import { getAuth, onAuthStateChanged } from '@react-native-firebase/auth'; // Atualizado
+import { getFirestore, doc, getDoc, setDoc } from '@react-native-firebase/firestore';
 
 interface FAQItem {
   id: number;
@@ -116,19 +118,45 @@ export default function FAQScreen() {
     );
   };
 
-    // Verifica se o usuário está autenticado no momento do clique
-    const checkAuthentication = () => {
-      const auth = getAuth(); // Uso do Firebase Auth atualizado
-  
-      const user = auth.currentUser; // Obtém o usuário autenticado
-      if (user) {
-        // Se o usuário estiver autenticado, redireciona para outra tela
-        router.push("/Screens/Notification/UpdateNotification"); // Altere o caminho para a tela desejada
-      } else {
-        // Se o usuário não estiver autenticado, vai para a tela de login
-        router.push("/Screens/Login");
+  // Verifica se o usuário está autenticado no momento do clique
+  const checkAuthentication = async () => {
+    try {
+      const auth = getAuth();
+      const user = auth.currentUser;
+
+      // Verifica se está autenticado
+      if (!user) {
+        router.push('/Screens/StudentLogin');
+        return;
       }
-    };
+
+      // Verifica se possui autorização
+      const db = getFirestore();
+
+      const authorizedRef = doc(db, 'authorizedUsers', user.uid);
+      const authorizedSnap = await getDoc(authorizedRef);
+
+      if (
+        authorizedSnap.exists &&
+        authorizedSnap.data()?.active === true
+      ) {
+        router.push('/Screens/Notification/UpdateNotification');
+      } else {
+        Alert.alert(
+          'Acesso restrito',
+          'Sua conta não possui autorização para acessar esta funcionalidade.'
+        );
+      }
+
+    } catch (error) {
+      console.error('Erro ao verificar autorização:', error);
+
+      Alert.alert(
+        'Erro',
+        'Não foi possível verificar sua autorização. Tente novamente.'
+      );
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
