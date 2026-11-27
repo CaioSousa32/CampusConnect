@@ -1,7 +1,7 @@
-import React, { useState } from 'react'; 
-import { 
-  View, StyleSheet, SafeAreaView, Image, Text, TextInput, TouchableOpacity, 
-  KeyboardAvoidingView, TouchableWithoutFeedback, Keyboard 
+import React, { useState } from 'react';
+import {
+  View, StyleSheet, SafeAreaView, Image, Text, TextInput, TouchableOpacity,
+  KeyboardAvoidingView, TouchableWithoutFeedback, Keyboard
 } from 'react-native';
 import BackButton from "@/components/BackButton2";
 import { useRouter } from 'expo-router';
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     minHeight: 200,
     backgroundColor: 'white',
     position: 'absolute',
-    bottom: 0, 
+    bottom: 0,
     padding: '5%',
     justifyContent: 'flex-start',
     borderTopLeftRadius: 20,
@@ -119,27 +119,27 @@ const styles = StyleSheet.create({
     marginBottom: '4%',
     alignSelf: 'flex-start'
   },
-  input: { 
-    width: '95%', 
-    height: 50, 
-    borderColor: '#001E01', 
-    borderWidth: 2, 
-    borderRadius: 5, 
-    paddingLeft: '4%', 
-    fontSize: RFValue(14), 
-    marginBottom: '5%', 
-    alignSelf: 'center' 
+  input: {
+    width: '95%',
+    height: 50,
+    borderColor: '#001E01',
+    borderWidth: 2,
+    borderRadius: 5,
+    paddingLeft: '4%',
+    fontSize: RFValue(14),
+    marginBottom: '5%',
+    alignSelf: 'center'
   },
-  botao: { 
-    width: '90%', 
-    paddingVertical: '3%', 
-    borderRadius: 8, 
-    alignItems: 'center', 
-    alignSelf: 'center' 
+  botao: {
+    width: '90%',
+    paddingVertical: '3%',
+    borderRadius: 8,
+    alignItems: 'center',
+    alignSelf: 'center'
   },
-  botaoText: { 
-    color: 'white', 
-    fontSize: RFValue(14), 
-    fontWeight: 'bold' 
+  botaoText: {
+    color: 'white',
+    fontSize: RFValue(14),
+    fontWeight: 'bold'
   },
 });
