@@ -1,6 +1,11 @@
 
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import auth from '@react-native-firebase/auth';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithCredential,
+  signOut,
+} from '@react-native-firebase/auth';
 
 // Web Client ID obtido do google-services.json
 const WEB_CLIENT_ID =
@@ -43,11 +48,14 @@ export async function signInWithGoogle() {
       throw new Error('Não foi possível obter o ID Token do Google.');
     }
 
-    // Cria a credencial do Firebase
-    const credential = auth.GoogleAuthProvider.credential(idToken);
+    const authInstance = getAuth();
 
-    // Autentica no Firebase
-    const userCredential = await auth().signInWithCredential(credential);
+    const credential = GoogleAuthProvider.credential(idToken);
+
+    const userCredential = await signInWithCredential(
+      authInstance,
+      credential
+    );
 
     return userCredential.user;
   } catch (error) {
@@ -58,7 +66,9 @@ export async function signInWithGoogle() {
 
 export async function signOutGoogle() {
   try {
-    await auth().signOut();
+    const authInstance = getAuth();
+
+    await signOut(authInstance);
     await GoogleSignin.signOut();
   } catch (error) {
     console.error('[Google Auth] Erro ao sair:', error);
