@@ -18,6 +18,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const uniqueId = DeviceInfo.getUniqueId(); // ID exclusivo do dispositivo
   const [appStatus, setAppStatus] = useState('Status');
+  const [avatarUri, setAvatarUri] = useState<string | null>(null);
 
   const handleShare = async () => {
     try {
@@ -256,6 +257,8 @@ export default function HomeScreen() {
         } else {
           console.log("Nenhum nome encontrado no AsyncStorage.");
         }
+        const currentUser = getAuth().currentUser;
+        setAvatarUri(currentUser?.photoURL || null);
       };
 
       const checkStatus = async () => {
@@ -345,6 +348,16 @@ export default function HomeScreen() {
     } else {
       // Se o usuário não estiver autenticado, vai para a tela de login
       router.push("/Screens/Login");
+    }
+  };
+
+  const handleProfileClick = () => {
+    const user = getAuth().currentUser;
+
+    if (user) {
+      router.push("/Screens/Profile");
+    } else {
+      router.push("/Screens/StudentLogin");
     }
   };
 
@@ -495,6 +508,18 @@ export default function HomeScreen() {
       icon: 'sync-circle' as const,
       onPress: () => router.push("/Screens/Update"),
     },
+    {
+      id: 17,
+      label: 'Achados e Perdidos',
+      icon: 'package-variant' as const,
+      onPress: () => router.push("/Screens/AchadosPerdidos"),
+    },
+    {
+      id: 18,
+      label: 'Perfil',
+      icon: 'account-circle' as const,
+      onPress: handleProfileClick,
+    },
     /*{
       id: 17,
       label: 'Administrador',
@@ -506,17 +531,36 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Header com saudação e ícone de notificações */}
+      {/* Header com avatar, saudação e ícones */}
       <View style={styles.header}>
-        <Text style={styles.greeting} onPress={handleNameClick}>
-          {getGreeting()}, {name}!
-        </Text>
+
+        <Pressable
+          style={styles.profileHeader}
+          onPress={handleProfileClick}
+        >
+          {avatarUri ? (
+            <Image
+              source={{ uri: avatarUri }}
+              style={styles.headerAvatar}
+            />
+          ) : (
+            <View style={styles.headerAvatarFallback}>
+              <MaterialCommunityIcons
+                name="account"
+                size={RFValue(27)}
+                color="#35672D"
+              />
+            </View>
+          )}
+
+          <Text style={styles.greeting}>
+            {getGreeting()}, {name}!
+          </Text>
+        </Pressable>
 
         <View style={styles.headerIcons}>
           {appStatus === 'desatualizado' && (
-            <Pressable
-              onPress={handleUpdateClick}
-            >
+            <Pressable onPress={handleUpdateClick}>
               <Image
                 source={require('../../assets/images/UpdateHome.gif')}
                 style={styles.updateIcon}
@@ -524,13 +568,28 @@ export default function HomeScreen() {
               <View style={styles.notificationBadge2} />
             </Pressable>
           )}
+
           <Pressable onPress={handleShare} style={styles.iconButton}>
-            <MaterialCommunityIcons name="share-variant" size={28} color="black" />
+            <MaterialCommunityIcons
+              name="share-variant"
+              size={28}
+              color="black"
+            />
           </Pressable>
 
-          <Pressable onPress={handleNotificationClick} style={styles.notificationIcon}>
-            {hasNewNotification && <View style={styles.notificationBadge} />}
-            <MaterialCommunityIcons name="bell" size={28} color="black" />
+          <Pressable
+            onPress={handleNotificationClick}
+            style={styles.notificationIcon}
+          >
+            {hasNewNotification && (
+              <View style={styles.notificationBadge} />
+            )}
+
+            <MaterialCommunityIcons
+              name="bell"
+              size={28}
+              color="black"
+            />
           </Pressable>
         </View>
       </View>
@@ -584,6 +643,7 @@ const styles = StyleSheet.create({
     fontSize: RFValue(20),
     fontWeight: 'bold',
     color: '#000',
+    flexShrink: 1,
   },
   notificationIcon: {
     position: 'relative',
@@ -639,6 +699,33 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     marginRight: 12
-  }
+  },
+  profileHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    marginRight: 8,
+  },
+
+  headerAvatar: {
+    width: RFValue(42),
+    height: RFValue(42),
+    borderRadius: RFValue(21),
+    marginRight: 9,
+    borderWidth: 2,
+    borderColor: '#35672D',
+  },
+
+  headerAvatarFallback: {
+    width: RFValue(42),
+    height: RFValue(42),
+    borderRadius: RFValue(21),
+    marginRight: 9,
+    backgroundColor: '#d5e8d2',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#35672D',
+  },
 
 });
