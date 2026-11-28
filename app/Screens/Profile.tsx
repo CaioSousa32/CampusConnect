@@ -9,9 +9,10 @@ import {
     StyleSheet,
     Pressable,
     Alert,
-    ActivityIndicator, Modal, FlatList
+    ActivityIndicator, Modal, FlatList, BackHandler
 } from 'react-native';
 
+import BackButton from "@/components/BackButton2";
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -90,6 +91,18 @@ export default function ProfileScreen() {
             [field]: value,
         }));
     };
+    useEffect(() => {
+        const backAction = () => {
+            router.push('/Screens/Home');
+            return true;
+        };
+
+        const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+
+        return () => {
+            backHandler.remove();
+        };
+    }, []);
 
     useEffect(() => {
         loadProfile();
@@ -113,7 +126,7 @@ export default function ProfileScreen() {
             setAvatarUri(user.photoURL || null);
 
             const db = getFirestore();
-            const profileRef = doc(db, 'studentProfiles', user.uid);
+            const profileRef = doc(db, 'profiles', user.uid);
             const snapshot = await getDoc(profileRef);
 
             if (snapshot.exists) {
@@ -164,7 +177,7 @@ export default function ProfileScreen() {
             setSaving(true);
 
             const db = getFirestore();
-            const profileRef = doc(db, 'studentProfiles', user.uid);
+            const profileRef = doc(db, 'profiles', user.uid);
 
             const snapshot = await getDoc(profileRef);
 
@@ -308,14 +321,8 @@ export default function ProfileScreen() {
 
     return (
         <View style={styles.container}>
+            <BackButton onPress={() => router.push('/Screens/Home')} />
             <View style={styles.header}>
-                <Pressable onPress={() => router.back()}>
-                    <MaterialCommunityIcons
-                        name="arrow-left"
-                        size={28}
-                        color="#fff"
-                    />
-                </Pressable>
                 <Text style={styles.headerTitle}>Meu Perfil</Text>
                 <View style={{ width: 28 }} />
             </View>
@@ -553,14 +560,16 @@ const styles = StyleSheet.create({
         backgroundColor: '#35672D',
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
+        justifyContent: 'center',
         paddingHorizontal: 20,
         paddingTop: 30,
+        position: 'relative',
     },
     headerTitle: {
         fontSize: RFValue(20),
         fontWeight: 'bold',
         color: '#fff',
+        textAlign: 'center',
     },
     content: {
         padding: 20,

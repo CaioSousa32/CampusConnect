@@ -6,6 +6,57 @@ import {
   signInWithCredential,
   signOut,
 } from '@react-native-firebase/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+} from '@react-native-firebase/firestore';
+
+async function saveGoogleProfile(user: any) {
+  const db = getFirestore();
+  const profileRef = doc(db, 'profiles', user.uid);
+
+  const snapshot = await getDoc(profileRef);
+
+  const profileData = {
+    name: user.displayName || '',
+    email: user.email || '',
+    photoURL: user.photoURL || null,
+    updatedAt: new Date(),
+
+    ...(!snapshot.exists
+      ? {
+        displayName:
+          user.displayName?.trim().split(/\s+/)[0] || 'Estudante',
+        enrollment: '',
+        course: '',
+        period: '',
+        shift: '',
+        birthDate: '',
+        sex: 'Prefiro não informar',
+        phone: '',
+        avatar: 'google',
+        preferences: {
+          academicNotifications: true,
+          eventNotifications: true,
+          opportunityNotifications: true,
+        },
+        createdAt: new Date(),
+      }
+      : {}),
+  };
+
+  await setDoc(profileRef, profileData, { merge: true });
+  
+  await AsyncStorage.setItem(
+    'userName',
+    user.displayName?.trim().split(/\s+/)[0] || 'Estudante'
+  );
+
+  console.log('✅ Perfil Google registrado no Firestore:', user.uid);
+}
 
 // Web Client ID obtido do google-services.json
 const WEB_CLIENT_ID =
@@ -57,7 +108,12 @@ export async function signInWithGoogle() {
       credential
     );
 
-    return userCredential.user;
+    const user = userCredential.user;
+
+    // Registra ou atualiza o perfil no Firestore
+    await saveGoogleProfile(user);
+
+    return user;
   } catch (error) {
     console.error('[Google Auth] Erro no login:', error);
     throw error;
