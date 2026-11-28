@@ -37,7 +37,7 @@ export default function StudentLogin() {
       const firstName = user.displayName?.trim().split(/\s+/)[0] || '';
 
       router.replace({
-        pathname: '/Screens/Hello',
+        pathname: '/Screens/Profile',
         params: { name: firstName },
       });
     } catch (error) {
