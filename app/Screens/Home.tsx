@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { useNotifications } from '../context/NotificationsContext';  // Importando o hook do contexto
-import { getAuth, onAuthStateChanged } from '@react-native-firebase/auth'; // Atualizado
+import { getAuth } from '@react-native-firebase/auth'; // Atualizado
 import Share from 'react-native-share';
 import { RFValue } from "react-native-responsive-fontsize";
 import DeviceInfo from 'react-native-device-info';
@@ -30,7 +30,6 @@ export default function HomeScreen() {
   const { notifications, markAsRead, loadNotifications } = useNotifications(); // Acessando notificações e função de marcação
   const [hasNewNotification, setHasNewNotification] = useState(false);
   const router = useRouter();
-  const uniqueId = DeviceInfo.getUniqueId(); // ID exclusivo do dispositivo
   const [appStatus, setAppStatus] = useState('Status');
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [selectedAvatar, setSelectedAvatar] = useState('google');
@@ -173,89 +172,61 @@ export default function HomeScreen() {
   const saveUserIfNotExists = async () => {
     try {
       const db = getFirestore();
-      const auth = getAuth();
+      const userId = await DeviceInfo.getUniqueId();
 
-      const deviceId = await DeviceInfo.getUniqueId();
       const savedUserId = await AsyncStorage.getItem('@user_id');
       const isUserCreated = await AsyncStorage.getItem('@user_created');
 
-      const currentUser = auth.currentUser;
-      const appUserName = await AsyncStorage.getItem('userName');
-
-      const userRef = doc(db, 'users', deviceId);
-
-      const userData = {
-        platform: DeviceInfo.getSystemName(),
-        model: DeviceInfo.getModel(),
-        authenticated: !!currentUser,
-        uid: currentUser?.uid || null,
-        email: currentUser?.email || null,
-        googleName: currentUser?.displayName || null,
-        userName: appUserName || null,
-      };
-
-      // Se já foi cadastrado e o usuário está deslogado,
-      // não precisamos consultar ou atualizar o Firestore.
-      if (
-        isUserCreated === 'true' &&
-        savedUserId === deviceId &&
-        !currentUser
-      ) {
-        console.log('✅ Usuário deslogado. Mantendo cadastro existente no Firestore.');
+      // Verifica se o dispositivo já foi registrado
+      if (isUserCreated === 'true') {
+        console.log('✅ O dispositivo', userId, 'já foi registrado no Firestore.');
         return;
       }
 
-      // Se já foi cadastrado e os dados não mudaram,
-      // não precisamos consultar novamente o Firestore.
-      if (isUserCreated === 'true' && savedUserId === deviceId) {
-        const savedUid = await AsyncStorage.getItem('@user_uid');
-        const savedUserName = await AsyncStorage.getItem('@user_name');
+      if (savedUserId) {
+        console.log('🆔 ID do dispositivo já salvo no AsyncStorage:', savedUserId);
 
-        const loginChanged = currentUser?.uid !== (savedUid || null);
-        const nameChanged = appUserName !== (savedUserName || null);
+        // Verifica se o dispositivo já existe no Firestore
+        const userRef = doc(db, 'users', savedUserId);
+        const docSnap = await getDoc(userRef);
 
-        if (!loginChanged && !nameChanged) {
-          console.log('✅ Usuário já sincronizado. Nenhuma consulta necessária.');
+        if (docSnap.exists) {
+          console.log('✅ Dispositivo já existe no Firestore!');
+
+          await AsyncStorage.setItem('@user_created', 'true');
           return;
+        } else {
+          console.log('⚠️ ID salvo no AsyncStorage, mas não existe no Firestore.');
         }
       }
 
-      // Verifica o documento somente quando necessário
+      // Registra o dispositivo
+      console.log('🆔 Novo ID gerado:', userId);
+
+      await AsyncStorage.setItem('@user_id', userId);
+      console.log('📦 ID do dispositivo registrado no AsyncStorage.');
+
+      const userRef = doc(db, 'users', userId);
       const docSnap = await getDoc(userRef);
 
-      if (docSnap.exists) {
-        const existingData = docSnap.data();
-
-        const needsUpdate =
-          existingData?.authenticated !== userData.authenticated ||
-          existingData?.uid !== userData.uid ||
-          existingData?.email !== userData.email ||
-          existingData?.googleName !== userData.googleName ||
-          existingData?.userName !== userData.userName;
-
-        if (needsUpdate) {
-          await setDoc(userRef, userData, { merge: true });
-          console.log('✅ Cadastro do dispositivo atualizado!');
-        } else {
-          console.log('✅ Dispositivo já registrado e atualizado.');
-        }
-      } else {
+      if (!docSnap.exists) {
         await setDoc(userRef, {
-          ...userData,
           createdAt: new Date(),
+          platform: DeviceInfo.getSystemName(),
+          model: DeviceInfo.getModel(),
         });
 
-        console.log('✅ Novo dispositivo registrado no Firestore!');
+        console.log('✅ Dispositivo salvo no Firestore!');
+
+        await AsyncStorage.setItem('@user_created', 'true');
+      } else {
+        console.log('⚠️ Dispositivo já existe no Firestore.');
+
+        await AsyncStorage.setItem('@user_created', 'true');
       }
 
-      // Só marca como cadastrado depois de confirmar a operação
-      await AsyncStorage.setItem('@user_id', deviceId);
-      await AsyncStorage.setItem('@user_created', 'true');
-      await AsyncStorage.setItem('@user_uid', currentUser?.uid || '');
-      await AsyncStorage.setItem('@user_name', appUserName || '');
-
     } catch (error) {
-      console.error('❌ Erro ao salvar/verificar usuário:', error);
+      console.error('❌ Erro ao salvar/verificar dispositivo:', error);
     }
   };
 
