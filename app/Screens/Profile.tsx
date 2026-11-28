@@ -231,8 +231,15 @@ export default function ProfileScreen() {
                     style: 'destructive',
                     onPress: async () => {
                         try {
+                            // Encerra a sessão Google/Firebase
                             await signOutGoogle();
+
+                            // Remove o avatar salvo localmente
+                            await AsyncStorage.removeItem('userAvatar');
+
+                            // Volta para a tela Home
                             router.back();
+
                         } catch (error) {
                             console.error('Erro ao sair:', error);
                             Alert.alert('Erro', 'Não foi possível sair da conta.');
