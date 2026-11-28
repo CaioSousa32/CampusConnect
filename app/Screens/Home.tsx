@@ -399,6 +399,12 @@ export default function HomeScreen() {
         console.log('Horários das aulas');
       }
     },
+        {
+      id: 17,
+      label: 'Achados e Perdidos',
+      icon: 'package-variant' as const,
+      onPress: () => router.push("/Screens/AchadosPerdidos"),
+    },
     {
       id: 5,
       label: 'WhatsApp',
@@ -495,23 +501,17 @@ export default function HomeScreen() {
       icon: 'help-circle' as const,
       onPress: () => router.push("/Screens/FAQ"),
     },
+       {
+      id: 18,
+      label: 'Perfil',
+      icon: 'account-circle' as const,
+      onPress: handleProfileClick,
+    },
     {
       id: 16,
       label: 'Atualização',
       icon: 'sync-circle' as const,
       onPress: () => router.push("/Screens/Update"),
-    },
-    {
-      id: 17,
-      label: 'Achados e Perdidos',
-      icon: 'package-variant' as const,
-      onPress: () => router.push("/Screens/AchadosPerdidos"),
-    },
-    {
-      id: 18,
-      label: 'Perfil',
-      icon: 'account-circle' as const,
-      onPress: handleProfileClick,
     },
     /*{
       id: 17,
