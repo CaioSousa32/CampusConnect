@@ -11,6 +11,20 @@ import { RFValue } from "react-native-responsive-fontsize";
 import DeviceInfo from 'react-native-device-info';
 import { getFirestore, doc, getDoc, setDoc } from '@react-native-firebase/firestore';
 
+const avatarImages: Record<string, any> = {
+  avatar1: require('../../assets/images/Avatar/avatar1.png'),
+  avatar2: require('../../assets/images/Avatar/avatar2.png'),
+  avatar3: require('../../assets/images/Avatar/avatar3.png'),
+  avatar4: require('../../assets/images/Avatar/avatar4.png'),
+  avatar5: require('../../assets/images/Avatar/avatar5.png'),
+  avatar6: require('../../assets/images/Avatar/avatar6.png'),
+  avatar7: require('../../assets/images/Avatar/avatar7.png'),
+  avatar8: require('../../assets/images/Avatar/avatar8.png'),
+  avatar9: require('../../assets/images/Avatar/avatar9.png'),
+  avatar10: require('../../assets/images/Avatar/avatar10.png'),
+  avatar11: require('../../assets/images/Avatar/avatar11.png'),
+};
+
 export default function HomeScreen() {
   const [name, setName] = useState('Usuário');
   const { notifications, markAsRead, loadNotifications } = useNotifications(); // Acessando notificações e função de marcação
@@ -19,6 +33,7 @@ export default function HomeScreen() {
   const uniqueId = DeviceInfo.getUniqueId(); // ID exclusivo do dispositivo
   const [appStatus, setAppStatus] = useState('Status');
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
+  const [selectedAvatar, setSelectedAvatar] = useState('google');
 
   const handleShare = async () => {
     try {
@@ -250,15 +265,22 @@ export default function HomeScreen() {
 
       // Carregar o nome após um tempo
       const fetchName = async () => {
-        const storedName = await AsyncStorage.getItem('userName');
-        console.log("Nome armazenado: ", storedName);
-        if (storedName) {
-          setName(storedName);
-        } else {
-          console.log("Nenhum nome encontrado no AsyncStorage.");
+        try {
+          const storedName = await AsyncStorage.getItem('userName');
+          const storedAvatar = await AsyncStorage.getItem('userAvatar');
+
+          if (storedName) {
+            setName(storedName);
+          }
+
+          const currentUser = getAuth().currentUser;
+
+          setAvatarUri(currentUser?.photoURL || null);
+          setSelectedAvatar(storedAvatar || 'google');
+
+        } catch (error) {
+          console.error('Erro ao carregar dados do perfil:', error);
         }
-        const currentUser = getAuth().currentUser;
-        setAvatarUri(currentUser?.photoURL || null);
       };
 
       const checkStatus = async () => {
@@ -538,7 +560,12 @@ export default function HomeScreen() {
           style={styles.profileHeader}
           onPress={handleProfileClick}
         >
-          {avatarUri ? (
+          {selectedAvatar !== 'google' && avatarImages[selectedAvatar] ? (
+            <Image
+              source={avatarImages[selectedAvatar]}
+              style={styles.headerAvatar}
+            />
+          ) : avatarUri ? (
             <Image
               source={{ uri: avatarUri }}
               style={styles.headerAvatar}

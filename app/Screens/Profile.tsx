@@ -9,7 +9,7 @@ import {
     StyleSheet,
     Pressable,
     Alert,
-    ActivityIndicator,
+    ActivityIndicator, Modal, FlatList
 } from 'react-native';
 
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -55,6 +55,20 @@ const initialProfile: ProfileData = {
     opportunityNotifications: true,
 };
 
+const avatars = [
+    { id: 'avatar1', image: require('@/assets/images/Avatar/avatar1.png') },
+    { id: 'avatar2', image: require('@/assets/images/Avatar/avatar2.png') },
+    { id: 'avatar3', image: require('@/assets/images/Avatar/avatar3.png') },
+    { id: 'avatar4', image: require('@/assets/images/Avatar/avatar4.png') },
+    { id: 'avatar5', image: require('@/assets/images/Avatar/avatar5.png') },
+    { id: 'avatar6', image: require('@/assets/images/Avatar/avatar6.png') },
+    { id: 'avatar7', image: require('@/assets/images/Avatar/avatar7.png') },
+    { id: 'avatar8', image: require('@/assets/images/Avatar/avatar8.png') },
+    { id: 'avatar9', image: require('@/assets/images/Avatar/avatar9.png') },
+    { id: 'avatar10', image: require('@/assets/images/Avatar/avatar10.png') },
+    { id: 'avatar11', image: require('@/assets/images/Avatar/avatar11.png') },
+];
+
 export default function ProfileScreen() {
     const router = useRouter();
 
@@ -64,6 +78,8 @@ export default function ProfileScreen() {
     const [googleName, setGoogleName] = useState('');
     const [email, setEmail] = useState('');
     const [profile, setProfile] = useState<ProfileData>(initialProfile);
+    const [avatarModalVisible, setAvatarModalVisible] = useState(false);
+    const [selectedAvatar, setSelectedAvatar] = useState('google');
 
     const updateField = <K extends keyof ProfileData>(
         field: K,
@@ -102,6 +118,7 @@ export default function ProfileScreen() {
 
             if (snapshot.exists) {
                 const data = snapshot.data();
+                setSelectedAvatar(data?.avatar || 'google');
 
                 setProfile({
                     ...initialProfile,
@@ -114,6 +131,7 @@ export default function ProfileScreen() {
                         data?.preferences?.opportunityNotifications ?? true,
                 });
             } else {
+                setSelectedAvatar('google');
                 const firstName = user.displayName?.trim().split(/\s+/)[0] || '';
 
                 setProfile(previous => ({
@@ -127,6 +145,11 @@ export default function ProfileScreen() {
         } finally {
             setLoading(false);
         }
+    };
+
+    const selectAvatar = (avatarId: string) => {
+        setSelectedAvatar(avatarId);
+        setAvatarModalVisible(false);
     };
 
     const saveProfile = async () => {
@@ -156,7 +179,7 @@ export default function ProfileScreen() {
                 birthDate: profile.birthDate.trim(),
                 sex: profile.sex,
                 phone: profile.phone.trim(),
-                avatar: 'google',
+                avatar: selectedAvatar,
                 photoURL: user.photoURL || null,
                 preferences: {
                     academicNotifications: profile.academicNotifications,
@@ -174,8 +197,18 @@ export default function ProfileScreen() {
                 profile.displayName.trim() || user.displayName || 'Estudante'
             );
 
-            Alert.alert('Sucesso', 'Seu perfil foi atualizado!');
-            router.replace('/Screens/Home');
+            await AsyncStorage.setItem('userAvatar', selectedAvatar);
+
+            Alert.alert(
+                'Sucesso',
+                'Seu perfil foi atualizado!',
+                [
+                    {
+                        text: 'OK',
+                        onPress: () => router.replace('/Screens/Home'),
+                    },
+                ]
+            );
         } catch (error) {
             console.error('Erro ao salvar perfil:', error);
             Alert.alert(
@@ -249,6 +282,14 @@ export default function ProfileScreen() {
         </Pressable>
     );
 
+    const getSelectedAvatarImage = () => {
+        if (selectedAvatar === 'google') {
+            return avatarUri ? { uri: avatarUri } : null;
+        }
+
+        return avatars.find(item => item.id === selectedAvatar)?.image || null;
+    };
+
     if (loading) {
         return (
             <View style={styles.loadingContainer}>
@@ -277,17 +318,33 @@ export default function ProfileScreen() {
                 showsVerticalScrollIndicator={false}
             >
                 <View style={styles.avatarSection}>
-                    {avatarUri ? (
-                        <Image source={{ uri: avatarUri }} style={styles.avatar} />
-                    ) : (
-                        <View style={styles.avatarFallback}>
+                    <Pressable
+                        onPress={() => setAvatarModalVisible(true)}
+                        style={styles.avatarButton}
+                    >
+                        {getSelectedAvatarImage() ? (
+                            <Image
+                                source={getSelectedAvatarImage()!}
+                                style={styles.avatar}
+                            />
+                        ) : (
+                            <View style={styles.avatarFallback}>
+                                <MaterialCommunityIcons
+                                    name="account"
+                                    size={55}
+                                    color="#35672D"
+                                />
+                            </View>
+                        )}
+
+                        <View style={styles.editAvatarIcon}>
                             <MaterialCommunityIcons
-                                name="account"
-                                size={55}
-                                color="#35672D"
+                                name="camera"
+                                size={18}
+                                color="#fff"
                             />
                         </View>
-                    )}
+                    </Pressable>
 
                     <Text style={styles.googleName}>{googleName}</Text>
                     <Text style={styles.email}>{email}</Text>
@@ -382,6 +439,89 @@ export default function ProfileScreen() {
                 </Pressable>
 
             </ScrollView>
+            <Modal
+                visible={avatarModalVisible}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setAvatarModalVisible(false)}
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={styles.modalContainer}>
+                        <View style={styles.modalHeader}>
+                            <Text style={styles.modalTitle}>Escolher avatar</Text>
+
+                            <Pressable onPress={() => setAvatarModalVisible(false)}>
+                                <MaterialCommunityIcons
+                                    name="close"
+                                    size={26}
+                                    color="#333"
+                                />
+                            </Pressable>
+                        </View>
+
+                        <Text style={styles.modalSubtitle}>
+                            Escolha sua foto de perfil
+                        </Text>
+
+                        <FlatList
+                            data={[
+                                { id: 'google', image: null },
+                                ...avatars,
+                            ]}
+                            keyExtractor={item => item.id}
+                            numColumns={3}
+                            contentContainerStyle={styles.avatarGrid}
+                            renderItem={({ item }) => {
+                                const isSelected = selectedAvatar === item.id;
+
+                                return (
+                                    <Pressable
+                                        style={[
+                                            styles.avatarOption,
+                                            isSelected && styles.avatarOptionSelected,
+                                        ]}
+                                        onPress={() => selectAvatar(item.id)}
+                                    >
+                                        {item.id === 'google' ? (
+                                            avatarUri ? (
+                                                <Image
+                                                    source={{ uri: avatarUri }}
+                                                    style={styles.avatarOptionImage}
+                                                />
+                                            ) : (
+                                                <MaterialCommunityIcons
+                                                    name="account"
+                                                    size={42}
+                                                    color="#35672D"
+                                                />
+                                            )
+                                        ) : (
+                                            <Image
+                                                source={item.image!}
+                                                style={styles.avatarOptionImage}
+                                            />
+                                        )}
+
+                                        {isSelected && (
+                                            <View style={styles.selectedIcon}>
+                                                <MaterialCommunityIcons
+                                                    name="check-circle"
+                                                    size={22}
+                                                    color="#35672D"
+                                                />
+                                            </View>
+                                        )}
+
+                                        <Text style={styles.avatarOptionLabel}>
+                                            {item.id === 'google' ? 'Google' : item.id.replace('avatar', 'Avatar ')}
+                                        </Text>
+                                    </Pressable>
+                                );
+                            }}
+                        />
+                    </View>
+                </View>
+            </Modal>
         </View>
     );
 }
@@ -549,5 +689,98 @@ const styles = StyleSheet.create({
         color: '#c62828',
         fontWeight: 'bold',
         fontSize: RFValue(14),
+    },
+    avatarButton: {
+        position: 'relative',
+        alignSelf: 'center',
+        marginBottom: 12,
+    },
+
+    editAvatarIcon: {
+        position: 'absolute',
+        right: 0,
+        bottom: 0,
+        backgroundColor: '#35672D',
+        borderRadius: 20,
+        padding: 7,
+        borderWidth: 2,
+        borderColor: '#fff',
+    },
+
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.55)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 20,
+    },
+
+    modalContainer: {
+        width: '100%',
+        maxHeight: '75%',
+        backgroundColor: '#fff',
+        borderRadius: 20,
+        padding: 20,
+    },
+
+    modalHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+
+    modalTitle: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: '#222',
+    },
+
+    modalSubtitle: {
+        fontSize: 14,
+        color: '#777',
+        marginTop: 8,
+        marginBottom: 20,
+    },
+
+    avatarGrid: {
+        alignItems: 'center',
+    },
+
+    avatarOption: {
+        width: '30%',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginHorizontal: '1.5%',
+        marginBottom: 18,
+        padding: 8,
+        borderWidth: 2,
+        borderColor: 'transparent',
+        borderRadius: 14,
+    },
+
+    avatarOptionSelected: {
+        borderColor: '#35672D',
+        backgroundColor: '#EFF6ED',
+    },
+
+    avatarOptionImage: {
+        width: 75,
+        height: 75,
+        borderRadius: 40,
+        resizeMode: 'cover',
+    },
+
+    avatarOptionLabel: {
+        fontSize: 12,
+        color: '#444',
+        marginTop: 7,
+    },
+
+    selectedIcon: {
+        position: 'absolute',
+        top: 2,
+        right: 2,
+        backgroundColor: '#fff',
+        borderRadius: 15,
     },
 });
