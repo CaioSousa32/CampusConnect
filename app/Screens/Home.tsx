@@ -10,6 +10,11 @@ import Share from 'react-native-share';
 import { RFValue } from "react-native-responsive-fontsize";
 import DeviceInfo from 'react-native-device-info';
 import { getFirestore, doc, getDoc, setDoc } from '@react-native-firebase/firestore';
+import {
+  getRemoteConfig,
+  fetchAndActivate,
+  getBoolean,
+} from '@react-native-firebase/remote-config';
 
 const avatarImages: Record<string, any> = {
   avatar1: require('../../assets/images/Avatar/avatar1.png'),
@@ -33,6 +38,7 @@ export default function HomeScreen() {
   const [appStatus, setAppStatus] = useState('Status');
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [selectedAvatar, setSelectedAvatar] = useState('google');
+  const [programacaoDisponivel, setProgramacaoDisponivel] = useState(false);
 
   const handleShare = async () => {
     try {
@@ -353,16 +359,51 @@ export default function HomeScreen() {
       router.push("/Screens/StudentLogin");
     }
   };
+  const handleProgramacaoClick = async () => {
+    try {
+      const remoteConfig = getRemoteConfig();
+
+      remoteConfig.defaultConfig = {
+        programacao_disponivel: false,
+      };
+
+      remoteConfig.settings = {
+        minimumFetchIntervalMillis: 0,
+        fetchTimeMillis: 10000,
+      };
+
+      await fetchAndActivate(remoteConfig);
+
+      const disponivel = getBoolean(
+        remoteConfig,
+        'programacao_disponivel'
+      );
+
+      if (disponivel) {
+        router.push('/Screens/DemoWeek');
+      } else {
+        ToastAndroid.show(
+          'Programação Demo Week 2026.2 disponível em breve!',
+          ToastAndroid.SHORT
+        );
+      }
+    } catch (error) {
+      console.error('Erro ao consultar disponibilidade:', error);
+
+      ToastAndroid.show(
+        'Não foi possível verificar a disponibilidade',
+        ToastAndroid.SHORT
+      );
+    }
+  };
 
   const menuItems = [
-    /*
     {
       id: 18,
       label: 'Programação',
-      icon: require('./Menuindex/Demow.png'), // Ícone como imagem
-      onPress: () => router.push("/Screens/DemoWeek"),
+      icon: require('./Menuindex/Demow.png'),
+      onPress: handleProgramacaoClick,
     },
-    */
     {
       id: 1,
       label: 'Calendário Acadêmico',
@@ -399,7 +440,7 @@ export default function HomeScreen() {
         console.log('Horários das aulas');
       }
     },
-        {
+    {
       id: 17,
       label: 'Achados e Perdidos',
       icon: 'package-variant' as const,
@@ -501,8 +542,8 @@ export default function HomeScreen() {
       icon: 'help-circle' as const,
       onPress: () => router.push("/Screens/FAQ"),
     },
-       {
-      id: 18,
+    {
+      id: 19,
       label: 'Perfil',
       icon: 'account-circle' as const,
       onPress: handleProfileClick,

@@ -26,7 +26,7 @@
     "@react-native-firebase/auth": "^21.12.3",
     "@react-native-firebase/firestore": "^21.12.3",
     "@react-native-firebase/messaging": "^21.12.3",
-    "@react-native-firebase/remote-config": "^21.12.3",
+    "@react-native-firebase/remote-config": "^21.14.0",
     "@react-native-google-signin/google-signin": "^17.0.0",
     "@react-native-picker/picker": "^2.11.1",
     "@react-navigation/bottom-tabs": "^7.2.0",
