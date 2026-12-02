@@ -89,6 +89,7 @@ export default function RootLayout() {
             <Stack.Screen name="Screens/Carteira" options={{ headerShown: false }} />
             <Stack.Screen name="Screens/Carteirafree" options={{ headerShown: false }} />
             <Stack.Screen name="Screens/Update" options={{ headerShown: false }} />
+            <Stack.Screen name="Screens/RestrictedAccess" options={{ headerShown: false }} />
             <Stack.Screen name="Screens/DemoWeek" options={{ headerShown: false }} />
             <Stack.Screen name="Screens/DemoWeek/DemoWeekManager" options={{ headerShown: false }} />
             <Stack.Screen name="Screens/DemoWeek/DemoLista" options={{ headerShown: false }} />
