@@ -43,14 +43,14 @@ const DemoWeekEventos = () => {
   const [showHoraInicioPicker, setShowHoraInicioPicker] = useState(false);
   const [showHoraFimPicker, setShowHoraFimPicker] = useState(false);
 
-    useEffect(() => {
-      const backAction = () => {
-        router.push('/Screens/RestrictedAccess');
-        return true;
-      };
-      const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
-      return () => backHandler.remove();
-    }, []);
+  useEffect(() => {
+    const backAction = () => {
+      router.push('/Screens/RestrictedAccess');
+      return true;
+    };
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+    return () => backHandler.remove();
+  }, []);
 
   const onChangeData = (_: any, selectedDate?: Date) => {
     setShowDatePicker(false);
@@ -215,12 +215,21 @@ const DemoWeekEventos = () => {
           </View>
         )}
         ListFooterComponent={
-          <Pressable
-            style={styles.buttonuser}
-            onPress={() => router.push('/Screens/DemoWeek/DemoWeekManager')}
-          >
-            <Text style={styles.buttonText}>Criar Evento</Text>
-          </Pressable>
+          <>
+            <Pressable
+              style={styles.buttonuser}
+              onPress={() => router.push('/Screens/DemoWeek/DemoWeekManager')}
+            >
+              <Text style={styles.buttonText}>Criar Evento</Text>
+            </Pressable>
+
+            <Pressable
+              style={styles.buttonuser}
+              onPress={() => router.push('/Screens/DemoWeek')}
+            >
+              <Text style={styles.buttonText}>Visualizar tela</Text>
+            </Pressable>
+          </>
         }
       />
 
