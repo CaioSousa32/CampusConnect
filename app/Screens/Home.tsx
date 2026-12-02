@@ -497,7 +497,7 @@ export default function HomeScreen() {
     },
     {
       id: 15,
-      label: 'FAQ',
+      label: 'Perguntas Frequentes',
       icon: 'help-circle' as const,
       onPress: () => router.push("/Screens/FAQ"),
     },
