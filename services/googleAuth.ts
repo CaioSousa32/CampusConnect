@@ -122,10 +122,18 @@ export async function signInWithGoogle() {
 
 export async function signOutGoogle() {
   try {
-    const authInstance = getAuth();
+    // Garante que o Google Sign-In esteja configurado
+    configureGoogleSignIn();
 
-    await signOut(authInstance);
+    // Encerra a sessão Google
     await GoogleSignin.signOut();
+
+    // Encerra a sessão Firebase
+    const authInstance = getAuth();
+    await signOut(authInstance);
+
+    console.log('[Google Auth] Logout realizado com sucesso.');
+
   } catch (error) {
     console.error('[Google Auth] Erro ao sair:', error);
     throw error;
