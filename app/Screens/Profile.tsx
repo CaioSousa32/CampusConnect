@@ -27,6 +27,7 @@ import {
 
 import { signOutGoogle } from '@/services/googleAuth';
 import { RFValue } from 'react-native-responsive-fontsize';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 type ProfileData = {
     displayName: string;
@@ -56,6 +57,16 @@ const initialProfile: ProfileData = {
     opportunityNotifications: true,
 };
 
+const coursePeriods: Record<string, number> = {
+    TSI: 6,
+    ADM: 8,
+    TGQ: 5,
+    LOG: 3,
+    IPI: 3,
+};
+
+const shifts = ['Manhã', 'Tarde'];
+
 const avatars = [
     { id: 'avatar1', image: require('@/assets/images/Avatar/avatar1.png') },
     { id: 'avatar2', image: require('@/assets/images/Avatar/avatar2.png') },
@@ -70,6 +81,84 @@ const avatars = [
     { id: 'avatar11', image: require('@/assets/images/Avatar/avatar11.png') },
 ];
 
+const formatPhone = (value: string) => {
+    const digits = value.replace(/\D/g, '').slice(0, 11);
+
+    if (digits.length === 0) return '';
+    if (digits.length <= 2) return `(${digits}`;
+    if (digits.length <= 3) {
+        return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+    }
+
+    if (digits.length <= 7) {
+        return `(${digits.slice(0, 2)}) ${digits.slice(2, 3)} ${digits.slice(3)}`;
+    }
+
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 3)} ${digits.slice(3, 7)}-${digits.slice(7)}`;
+};
+
+const validateBirthDate = (value: string) => {
+    
+    if (!value.trim()) {
+        return '';
+    }
+
+    const match = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+
+    if (!match) {
+        return 'Data incorreta. Use DD/MM/AAAA.';
+    }
+
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    const year = Number(match[3]);
+
+    const birthDate = new Date(year, month - 1, day);
+
+    // Verifica se a data realmente existe
+    if (
+        birthDate.getFullYear() !== year ||
+        birthDate.getMonth() !== month - 1 ||
+        birthDate.getDate() !== day
+    ) {
+        return 'Data de nascimento inválida.';
+    }
+
+    const today = new Date();
+
+    // Impede datas futuras
+    if (birthDate > today) {
+        return 'A data de nascimento não pode ser futura.';
+    }
+
+    // Calcula a idade
+    let age = today.getFullYear() - year;
+
+    const birthdayNotReached =
+        today.getMonth() < month - 1 ||
+        (today.getMonth() === month - 1 && today.getDate() < day);
+
+    if (birthdayNotReached) {
+        age--;
+    }
+
+    if (age < 16) {
+        return 'É necessário ter pelo menos 16 anos.';
+    }
+
+    return '';
+};
+
+const formatBirthDate = (value: string) => {
+    const digits = value.replace(/\D/g, '').slice(0, 8);
+
+    if (digits.length <= 2) return digits;
+    if (digits.length <= 4) {
+        return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    }
+
+    return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+};
 export default function ProfileScreen() {
     const router = useRouter();
 
@@ -81,6 +170,11 @@ export default function ProfileScreen() {
     const [profile, setProfile] = useState<ProfileData>(initialProfile);
     const [avatarModalVisible, setAvatarModalVisible] = useState(false);
     const [selectedAvatar, setSelectedAvatar] = useState('google');
+    const [showBirthDatePicker, setShowBirthDatePicker] = useState(false);
+    const [birthDatePickerDate, setBirthDatePickerDate] = useState(
+        new Date(2026, 0, 1)
+    );
+    const [birthDateError, setBirthDateError] = useState('');
 
     const updateField = <K extends keyof ProfileData>(
         field: K,
@@ -91,6 +185,84 @@ export default function ProfileScreen() {
             [field]: value,
         }));
     };
+
+    const phoneDigits = profile.phone.replace(/\D/g, '');
+
+    const phoneInvalid =
+        profile.phone.length > 0 && phoneDigits.length !== 11;
+
+    const renderOptions = (
+        label: string,
+        field: 'course' | 'period' | 'shift',
+        options: string[],
+        disabled = false
+    ) => (
+        <View style={styles.inputGroup}>
+            <Text style={styles.label}>{label}</Text>
+
+            {field === 'period' && !profile.course ? (
+                <View style={styles.input}>
+                    <Text style={{ color: '#888', fontSize: RFValue(14) }}>
+                        Selecione o curso
+                    </Text>
+                </View>
+            ) : (
+                <View style={styles.optionsContainer}>
+                    {options.map(option => (
+                        <Pressable
+                            key={option}
+                            style={[
+                                styles.optionButton,
+                                profile[field] === option && styles.optionSelected,
+                                disabled && { opacity: 0.4 },
+                            ]}
+                            onPress={() => {
+                                if (field === 'course') {
+                                    setProfile(previous => ({
+                                        ...previous,
+                                        course: option,
+                                        period: '',
+                                    }));
+                                } else {
+                                    updateField(field, option);
+                                }
+                            }}
+                        >
+                            <Text
+                                style={[
+                                    styles.optionText,
+                                    profile[field] === option && styles.optionTextSelected,
+                                ]}
+                            >
+                                {option}
+                            </Text>
+                        </Pressable>
+                    ))}
+                </View>
+            )}
+        </View>
+    );
+
+    const openBirthDatePicker = () => {
+        if (profile.birthDate) {
+            const parts = profile.birthDate.split(/[/-]/);
+
+            if (parts.length === 3) {
+                const date = new Date(
+                    Number(parts[2]),
+                    Number(parts[1]) - 1,
+                    Number(parts[0])
+                );
+
+                if (!isNaN(date.getTime())) {
+                    setBirthDatePickerDate(date);
+                }
+            }
+        }
+
+        setShowBirthDatePicker(true);
+    };
+
     useEffect(() => {
         const backAction = () => {
             router.push('/Screens/Home');
@@ -168,6 +340,26 @@ export default function ProfileScreen() {
     const saveProfile = async () => {
         try {
             const user = getAuth().currentUser;
+
+            const dateError = validateBirthDate(profile.birthDate);
+
+            setBirthDateError(dateError);
+
+            if (dateError) {
+                Alert.alert(
+                    'Dados incorretos',
+                    dateError
+                );
+                return;
+            }
+
+            if (phoneInvalid) {
+                Alert.alert(
+                    'Dados incorretos',
+                    'Verifique o número de telefone antes de salvar.'
+                );
+                return;
+            }
 
             if (!user) {
                 Alert.alert('Erro', 'Você precisa estar conectado.');
@@ -274,11 +466,21 @@ export default function ProfileScreen() {
             <TextInput
                 style={styles.input}
                 value={String(profile[field])}
-                onChangeText={value => updateField(field, value as never)}
-                placeholder={placeholder}
+                onChangeText={value => {
+                    if (field === 'phone') {
+                        updateField('phone', formatPhone(value));
+                    } else {
+                        updateField(field, value as never);
+                    }
+                }} placeholder={placeholder}
                 placeholderTextColor="#888"
                 keyboardType={keyboardType}
             />
+            {field === 'phone' && phoneInvalid && (
+                <Text style={styles.errorText}>
+                    Telefone incorreto. Informe os 11 números.
+                </Text>
+            )}
         </View>
     );
 
@@ -373,11 +575,87 @@ export default function ProfileScreen() {
                     'Como deseja ser chamado?'
                 )}
 
-                {renderInput(
-                    'Data de nascimento',
-                    'birthDate',
-                    'AAAA-MM-DD'
-                )}
+<View style={styles.inputGroup}>
+    <Text style={styles.label}>Data de nascimento</Text>
+
+    <View
+        style={[
+            styles.input,
+            {
+                flexDirection: 'row',
+                alignItems: 'center',
+                borderColor: birthDateError ? '#D32F2F' : '#d1dfcf',
+            },
+        ]}
+    >
+        <TextInput
+            style={{
+                flex: 1,
+                color: '#222',
+                fontSize: RFValue(14),
+                padding: 0,
+            }}
+            value={profile.birthDate}
+            onChangeText={value => {
+                const formatted = formatBirthDate(value);
+
+                updateField('birthDate', formatted);
+
+                setBirthDateError(
+                    formatted.length === 10
+                        ? validateBirthDate(formatted)
+                        : ''
+                );
+            }}
+            placeholder="DD/MM/AAAA"
+            placeholderTextColor="#888"
+            keyboardType="numeric"
+            maxLength={10}
+        />
+
+        <Pressable
+            onPress={openBirthDatePicker}
+            hitSlop={10}
+        >
+            <MaterialCommunityIcons
+                name="calendar"
+                size={24}
+                color="#35672D"
+            />
+        </Pressable>
+    </View>
+
+    {!!birthDateError && (
+        <Text style={styles.errorText}>
+            {birthDateError}
+        </Text>
+    )}
+
+    {showBirthDatePicker && (
+        <DateTimePicker
+            value={birthDatePickerDate}
+            mode="date"
+            display="calendar"
+            maximumDate={new Date()}
+            onChange={(event, selectedDate) => {
+                setShowBirthDatePicker(false);
+
+                if (selectedDate) {
+                    setBirthDatePickerDate(selectedDate);
+
+                    const day = String(selectedDate.getDate()).padStart(2, '0');
+                    const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+                    const year = selectedDate.getFullYear();
+
+                    const formattedDate = `${day}/${month}/${year}`;
+
+                    updateField('birthDate', formattedDate);
+                    setBirthDateError(validateBirthDate(formattedDate));
+                }
+            }}
+        />
+    )}
+</View>
 
                 <View style={styles.inputGroup}>
                     <Text style={styles.label}>Sexo</Text>
@@ -410,11 +688,27 @@ export default function ProfileScreen() {
 
                 {renderInput('Matrícula', 'enrollment', 'Sua matrícula', 'numeric')}
 
-                {renderInput('Curso', 'course', 'Seu curso')}
+                {renderOptions(
+                    'Curso',
+                    'course',
+                    Object.keys(coursePeriods)
+                )}
 
-                {renderInput('Período atual', 'period', 'Ex.: 3º período')}
+                {renderOptions(
+                    'Período atual',
+                    'period',
+                    Array.from(
+                        { length: coursePeriods[profile.course] || 0 },
+                        (_, index) => `${index + 1}º período`
+                    ),
+                    !profile.course
+                )}
 
-                {renderInput('Turno', 'shift', 'Ex.: Manhã, Tarde ou Noite')}
+                {renderOptions(
+                    'Turno',
+                    'shift',
+                    shifts
+                )}
 
                 <Text style={styles.sectionTitle}>Preferências</Text>
 
@@ -798,5 +1092,11 @@ const styles = StyleSheet.create({
         right: 2,
         backgroundColor: '#fff',
         borderRadius: 15,
+    },
+    errorText: {
+        color: '#D32F2F',
+        fontSize: RFValue(11),
+        marginTop: 5,
+        marginLeft: 3,
     },
 });
