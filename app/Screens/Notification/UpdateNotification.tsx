@@ -27,18 +27,14 @@ export default function ManageNotificationsScreen() {
   const router = useRouter();
   const db = getFirestore();  // Firestore permanece igual
 
-  useEffect(() => {
-    const backAction = () => {
-      router.push('/Screens/Home');
-      return true;
-    };
-
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
-
-    return () => {
-      backHandler.remove();
-    };
-  }, []);
+    useEffect(() => {
+      const backAction = () => {
+        router.push('/Screens/RestrictedAccess');
+        return true;
+      };
+      const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+      return () => backHandler.remove();
+    }, []);
 
   const loadNotificationsRealtime = () => {
     return onSnapshot(

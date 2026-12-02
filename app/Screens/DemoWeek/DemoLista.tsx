@@ -45,7 +45,7 @@ const DemoWeekEventos = () => {
 
     useEffect(() => {
       const backAction = () => {
-        router.push('/Screens/Notification/UpdateNotification');
+        router.push('/Screens/RestrictedAccess');
         return true;
       };
       const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
