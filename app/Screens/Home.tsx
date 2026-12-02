@@ -397,6 +397,13 @@ export default function HomeScreen() {
     }
   };
 
+  const mostrarEmBreve = () => {
+  ToastAndroid.show(
+    'Funcionalidade disponível em breve',
+    ToastAndroid.SHORT
+  );
+};
+
   const menuItems = [
     {
       id: 18,
@@ -444,7 +451,7 @@ export default function HomeScreen() {
       id: 17,
       label: 'Achados e Perdidos',
       icon: 'package-variant' as const,
-      onPress: () => router.push("/Screens/AchadosPerdidos"),
+      onPress: mostrarEmBreve,
     },
     {
       id: 5,
@@ -544,9 +551,15 @@ export default function HomeScreen() {
     },
     {
       id: 19,
-      label: 'Perfil',
+      label: 'Meu perfil',
       icon: 'account-circle' as const,
       onPress: handleProfileClick,
+    },
+    {
+      id: 16,
+      label: 'Aulas agora',
+      icon: 'google-classroom' as const,
+      onPress: mostrarEmBreve,
     },
     {
       id: 16,
