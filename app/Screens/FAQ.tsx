@@ -140,7 +140,7 @@ export default function FAQScreen() {
         authorizedSnap.exists &&
         authorizedSnap.data()?.active === true
       ) {
-        router.push('/Screens/Notification/UpdateNotification');
+        router.push('/Screens/RestrictedAccess');
       } else {
         Alert.alert(
           'Acesso restrito',
