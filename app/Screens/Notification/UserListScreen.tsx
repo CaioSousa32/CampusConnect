@@ -50,7 +50,7 @@ const UserListScreen = () => {
 
   return (
     <View style={styles.container}>
-      <BackButton destination="/Screens/Notification/UpdateNotification" />
+      <BackButton destination="/Screens/RestrictedAccess" />
       <Text style={styles.title}>Lista de Usuários</Text>
             <View style={styles.separator} />
       <Text style={styles.subtitle}>Total: {users.length}</Text>

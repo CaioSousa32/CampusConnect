@@ -166,7 +166,7 @@ export default function ManageNotificationsScreen() {
 
   return (
     <View style={styles.container}>
-      <BackButton destination="/Screens/Home" />
+      <BackButton destination="/Screens/RestrictedAccess" />
       <Text style={styles.title}>Gerenciar Notificações</Text>
       <View style={styles.separator} />
       <View style={styles.sair}>
@@ -210,13 +210,6 @@ export default function ManageNotificationsScreen() {
 
       <Pressable style={[styles.button, styles.createButton]} onPress={() => router.push('/Screens/Notification/CreateNotification')}>
         <Text style={styles.buttonText}>Criar Nova Notificação</Text>
-      </Pressable>
-
-      <Pressable style={styles.buttonuser} onPress={() => router.push('/Screens/Notification/UserListScreen')}>
-        <Text style={styles.buttonText}>Usuários do Aplicativo</Text>
-      </Pressable>
-            <Pressable style={styles.buttonDemo} onPress={() => router.push('/Screens/DemoWeek/DemoLista')}>
-        <Text style={styles.buttonText}>Demo Week</Text>
       </Pressable>
     </View>
   );

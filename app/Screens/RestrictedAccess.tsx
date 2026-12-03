@@ -22,7 +22,7 @@ import {
 
 import BackButton from '@/components/BackButton2';
 
-type AccessLevel = 'geral' | 'usuarios' | 'demo' | 'achados';
+type AccessLevel = 'geral' | 'notifi' | 'usuarios' | 'demo' | 'achados';
 
 export default function RestrictedAccess() {
     const router = useRouter();
@@ -74,6 +74,7 @@ export default function RestrictedAccess() {
 
             const validLevels: AccessLevel[] = [
                 'geral',
+                'notifi',
                 'usuarios',
                 'demo',
                 'achados',
@@ -156,7 +157,7 @@ export default function RestrictedAccess() {
                     style={[styles.button, styles.notificationButton]}
                     onPress={() =>
                         handleNavigation(
-                            'geral',
+                            'notifi',
                             '/Screens/Notification/UpdateNotification'
                         )
                     }
@@ -170,7 +171,7 @@ export default function RestrictedAccess() {
                     onPress={() =>
                         handleNavigation(
                             'usuarios',
-                            '/Screens/Users'
+                            '/Screens/Notification/UserListScreen'
                         )
                     }
                 >
