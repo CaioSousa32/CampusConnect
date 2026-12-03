@@ -79,7 +79,7 @@ const DemoWeekEventos = () => {
 
   const carregarEventos = async () => {
     try {
-      const querySnapshot = await getDocs(collection(db, 'demoweek'));
+      const querySnapshot = await getDocs(collection(db, 'demoweekEvents'));
       const todos = querySnapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data(),
@@ -125,7 +125,7 @@ const DemoWeekEventos = () => {
     if (!eventoSelecionado) return;
 
     try {
-      const docRef = doc(db, 'demoweek', eventoSelecionado.id);
+      const docRef = doc(db, 'demoweekEvents', eventoSelecionado.id);
       await updateDoc(docRef, {
         titulo,
         ministrante,
@@ -157,7 +157,7 @@ const DemoWeekEventos = () => {
           style: 'destructive',
           onPress: async () => {
             try {
-              const docRef = doc(db, 'demoweek', eventoSelecionado.id);
+              const docRef = doc(db, 'demoweekEvents', eventoSelecionado.id);
               await deleteDoc(docRef);
               setModalVisible(false);
               carregarEventos();

@@ -44,7 +44,7 @@ const DemoWeekManager = () => {
     const horaFimStr = horaFim.toTimeString().slice(0, 5);
 
 
-    await addDoc(collection(db, 'demoweek'), {
+    await addDoc(collection(db, 'demoweekEvents'), {
       titulo,
       ministrante,
       local,
@@ -66,7 +66,7 @@ const DemoWeekManager = () => {
   };
 
   const buscarEventos = async () => {
-    const querySnapshot = await getDocs(collection(db, 'demoweek'));
+    const querySnapshot = await getDocs(collection(db, 'demoweekEvents'));
     const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     setEventos(data);
   };

@@ -359,19 +359,26 @@ export default function HomeScreen() {
       router.push("/Screens/StudentLogin");
     }
   };
-  const handleProgramacaoClick = async () => {
+const handleProgramacaoClick = async () => {
+  const CACHE_KEY = 'programacao_disponivel';
+
+  try {
+    const remoteConfig = getRemoteConfig();
+
+    remoteConfig.defaultConfig = {
+      programacao_disponivel: false,
+    };
+
+    remoteConfig.settings = {
+      minimumFetchIntervalMillis: 0,
+      fetchTimeMillis: 10000,
+    };
+
+    // Recupera a última configuração salva no celular
+    const cachedValue = await AsyncStorage.getItem(CACHE_KEY);
+
+    // Tenta atualizar a configuração no Firebase
     try {
-      const remoteConfig = getRemoteConfig();
-
-      remoteConfig.defaultConfig = {
-        programacao_disponivel: false,
-      };
-
-      remoteConfig.settings = {
-        minimumFetchIntervalMillis: 0,
-        fetchTimeMillis: 10000,
-      };
-
       await fetchAndActivate(remoteConfig);
 
       const disponivel = getBoolean(
@@ -379,23 +386,51 @@ export default function HomeScreen() {
         'programacao_disponivel'
       );
 
+      // Atualiza o cache local
+      await AsyncStorage.setItem(
+        CACHE_KEY,
+        String(disponivel)
+      );
+
       if (disponivel) {
         router.push('/Screens/DemoWeek');
       } else {
         ToastAndroid.show(
-          'Programação Demo Week 2026.2 disponível em breve!',
+          'Programação disponível em breve',
           ToastAndroid.SHORT
         );
       }
-    } catch (error) {
-      console.error('Erro ao consultar disponibilidade:', error);
 
+      return;
+
+    } catch (error) {
+      console.log('Usando configuração local:', error);
+    }
+
+    // Se não conseguir consultar, utiliza o cache
+    if (cachedValue === 'true') {
+      router.push('/Screens/DemoWeek');
+    } else if (cachedValue === 'false') {
       ToastAndroid.show(
-        'Não foi possível verificar a disponibilidade',
+        'Programação disponível em breve',
+        ToastAndroid.SHORT
+      );
+    } else {
+      ToastAndroid.show(
+        'Sem conexão com a internet',
         ToastAndroid.SHORT
       );
     }
-  };
+
+  } catch (error) {
+    console.error('Erro ao verificar programação:', error);
+
+    ToastAndroid.show(
+      'Não foi possível verificar a programação',
+      ToastAndroid.SHORT
+    );
+  }
+};
 
   const mostrarEmBreve = () => {
   ToastAndroid.show(

@@ -105,7 +105,7 @@ const DemoWeekScreen = () => {
 
 
     useEffect(() => {
-        const q = query(collection(db, 'demoweek'));
+        const q = query(collection(db, 'demoweekEvents'));
 
         const unsubscribe = onSnapshot(
             q,
@@ -209,6 +209,9 @@ const DemoWeekScreen = () => {
 
                     {categorias.map((categoria) => {
                         const eventosPorCategoria = eventos.filter((e) => e.categoria === categoria);
+
+                        // Não exibe a categoria se não houver eventos
+                        if (eventosPorCategoria.length === 0) return null;
 
                         return (
                             <View key={categoria}>
