@@ -586,13 +586,13 @@ const handleProgramacaoClick = async () => {
     },
     {
       id: 19,
-      label: 'Meu perfil',
+      label: 'Meu Perfil',
       icon: 'account-circle' as const,
       onPress: handleProfileClick,
     },
     {
       id: 16,
-      label: 'Aulas agora',
+      label: 'Aulas Agora',
       icon: 'google-classroom' as const,
       onPress: mostrarEmBreve,
     },
