@@ -689,7 +689,7 @@ const handleProgramacaoClick = async () => {
         numColumns={2}
         contentContainerStyle={styles.gridContainer}
         renderItem={({ item }) => (
-          <Pressable style={styles.menuButton} onPress={item.onPress}>
+          <Pressable style={[ styles.menuButton, item.id === 18 && styles.menuButtonDestaque, ]} onPress={item.onPress}>
             {typeof item.icon === 'string' ? (
               // Se for string, usa um ícone da biblioteca
               <MaterialCommunityIcons name={item.icon as any} size={RFValue(52)} color="white" />
@@ -814,5 +814,8 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#35672D',
   },
+  menuButtonDestaque: {
+  backgroundColor: '#000000',
+},
 
 });
