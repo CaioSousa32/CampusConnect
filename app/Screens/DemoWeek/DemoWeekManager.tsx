@@ -58,7 +58,7 @@ const DemoWeekManager = () => {
     setMinistrante('');
     setLocal('');
     setCategoria('Palestra');
-    setData('2025-08-13');
+    setData('2026-12-21');
     setHoraInicio(new Date());
     setHoraFim(new Date());
 
