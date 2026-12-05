@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     },
     card: {
         backgroundColor: '#2B2B2B',
-        borderRadius: "5%",
+        borderRadius: RFValue(8),
         padding: RFValue(14),
         marginRight: RFValue(10),
         width: RFValue(180),
