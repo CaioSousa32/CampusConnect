@@ -26,6 +26,7 @@ export interface Notification {
 interface NotificationsContextData {
   notifications: Notification[];
   markAsRead: (id: string) => void;
+  markAllAsRead: () => Promise<void>;
   loadNotifications: (snapshot: FirebaseFirestoreTypes.QuerySnapshot) => Promise<void>;
 }
 
@@ -75,6 +76,24 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
+  const markAllAsRead = async () => {
+    const updatedNotifications = notifications.map((notification) => ({
+      ...notification,
+      read: true,
+    }));
+
+    setNotifications(updatedNotifications);
+
+    try {
+      await AsyncStorage.setItem(
+        'notifications',
+        JSON.stringify(updatedNotifications)
+      );
+    } catch (error) {
+      console.error('Erro ao marcar todas como lidas:', error);
+    }
+  };
+
   useEffect(() => {
     const db = getFirestore();
     const notificationsQuery = query(collection(db, 'notifications'), orderBy('createdAt', 'desc'));
@@ -87,7 +106,9 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   return (
-    <NotificationsContext.Provider value={{ notifications, markAsRead, loadNotifications }}>
+    <NotificationsContext.Provider
+      value={{ notifications, markAsRead, markAllAsRead, loadNotifications }}
+    >
       {children}
     </NotificationsContext.Provider>
   );

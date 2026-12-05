@@ -1,16 +1,17 @@
 import React from 'react';
-import { View, Text, FlatList, Pressable, StyleSheet, Linking, Image } from 'react-native';
+import { View, Text, FlatList, Pressable, StyleSheet, Linking, Image, ToastAndroid } from 'react-native';
 import { RFValue } from 'react-native-responsive-fontsize';
 import BackButton from '@/components/BackButton';
 import { useNotifications } from '@/app/context/NotificationsContext';
 import { useRouter } from 'expo-router';
 import { KnownRoute, knownRoutes } from "@/src/config/routes";
 import FastImage from 'react-native-fast-image';
+const IconLido = require('@/assets/images/Notificacao/Lido.png');
+const IconNaoLido = require('@/assets/images/Notificacao/NaoLido.png');
 
 
 export default function NotificationsScreen() {
-  const { notifications, markAsRead } = useNotifications();
-  const router = useRouter();
+  const { notifications, markAsRead, markAllAsRead } = useNotifications(); const router = useRouter();
 
   function formatNotificationDate(timestamp: Date | string) {
     const now = new Date();
@@ -19,7 +20,7 @@ export default function NotificationsScreen() {
     const diffMins = Math.floor(diffMs / (1000 * 60));
     const diffHours = Math.floor(diffMins / 60);
     const diffDays = Math.floor(diffHours / 24);
-  
+
     if (diffMins < 1) {
       return 'Agora';
     } else if (diffMins < 60) {
@@ -37,7 +38,7 @@ export default function NotificationsScreen() {
       });
     }
   }
-  
+
   const handleNotificationPress = async (id: string, link?: string) => {
     markAsRead(id);
 
@@ -54,9 +55,46 @@ export default function NotificationsScreen() {
     }
   };
 
+  const handleMarkAllAsRead = async () => {
+    const hasUnread = notifications.some(
+      (notification) => !notification.read
+    );
+
+    if (!hasUnread) {
+      ToastAndroid.show(
+        'Todas as notificações já foram lidas',
+        ToastAndroid.SHORT
+      );
+      return;
+    }
+
+    await markAllAsRead();
+
+    ToastAndroid.show(
+      'Todas as notificações foram marcadas como lidas',
+      ToastAndroid.SHORT
+    );
+  };
+
   return (
     <View style={styles.container}>
       <BackButton />
+
+      <Pressable
+        style={styles.markAllButton}
+        onPress={handleMarkAllAsRead}
+      >
+        <Image
+          source={
+            notifications.some((notification) => !notification.read)
+              ? IconNaoLido
+              : IconLido
+          }
+          style={styles.markAllIcon}
+          resizeMode="contain"
+        />
+      </Pressable>
+
       <Text style={styles.title}>Notificações</Text>
       <View style={styles.separator} />
 
@@ -176,5 +214,15 @@ const styles = StyleSheet.create({
     color: '#444',
     marginBottom: 4,
   },
-  
+  markAllButton: {
+    position: 'absolute',
+    right: RFValue(18),
+    zIndex: 10,
+    marginBottom: 16,
+    marginTop: '14%',
+  },
+  markAllIcon: {
+    width: RFValue(30),
+    height: RFValue(30),
+  },
 });
