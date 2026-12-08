@@ -98,7 +98,7 @@ const formatPhone = (value: string) => {
 };
 
 const validateBirthDate = (value: string) => {
-    
+
     if (!value.trim()) {
         return '';
     }
@@ -575,87 +575,87 @@ export default function ProfileScreen() {
                     'Como deseja ser chamado?'
                 )}
 
-<View style={styles.inputGroup}>
-    <Text style={styles.label}>Data de nascimento</Text>
+                <View style={styles.inputGroup}>
+                    <Text style={styles.label}>Data de nascimento</Text>
 
-    <View
-        style={[
-            styles.input,
-            {
-                flexDirection: 'row',
-                alignItems: 'center',
-                borderColor: birthDateError ? '#D32F2F' : '#d1dfcf',
-            },
-        ]}
-    >
-        <TextInput
-            style={{
-                flex: 1,
-                color: '#222',
-                fontSize: RFValue(14),
-                padding: 0,
-            }}
-            value={profile.birthDate}
-            onChangeText={value => {
-                const formatted = formatBirthDate(value);
+                    <View
+                        style={[
+                            styles.input,
+                            {
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                borderColor: birthDateError ? '#D32F2F' : '#d1dfcf',
+                            },
+                        ]}
+                    >
+                        <TextInput
+                            style={{
+                                flex: 1,
+                                color: '#222',
+                                fontSize: RFValue(14),
+                                padding: 0,
+                            }}
+                            value={profile.birthDate}
+                            onChangeText={value => {
+                                const formatted = formatBirthDate(value);
 
-                updateField('birthDate', formatted);
+                                updateField('birthDate', formatted);
 
-                setBirthDateError(
-                    formatted.length === 10
-                        ? validateBirthDate(formatted)
-                        : ''
-                );
-            }}
-            placeholder="DD/MM/AAAA"
-            placeholderTextColor="#888"
-            keyboardType="numeric"
-            maxLength={10}
-        />
+                                setBirthDateError(
+                                    formatted.length === 10
+                                        ? validateBirthDate(formatted)
+                                        : ''
+                                );
+                            }}
+                            placeholder="DD/MM/AAAA"
+                            placeholderTextColor="#888"
+                            keyboardType="numeric"
+                            maxLength={10}
+                        />
 
-        <Pressable
-            onPress={openBirthDatePicker}
-            hitSlop={10}
-        >
-            <MaterialCommunityIcons
-                name="calendar"
-                size={24}
-                color="#35672D"
-            />
-        </Pressable>
-    </View>
+                        <Pressable
+                            onPress={openBirthDatePicker}
+                            hitSlop={10}
+                        >
+                            <MaterialCommunityIcons
+                                name="calendar"
+                                size={24}
+                                color="#35672D"
+                            />
+                        </Pressable>
+                    </View>
 
-    {!!birthDateError && (
-        <Text style={styles.errorText}>
-            {birthDateError}
-        </Text>
-    )}
+                    {!!birthDateError && (
+                        <Text style={styles.errorText}>
+                            {birthDateError}
+                        </Text>
+                    )}
 
-    {showBirthDatePicker && (
-        <DateTimePicker
-            value={birthDatePickerDate}
-            mode="date"
-            display="calendar"
-            maximumDate={new Date()}
-            onChange={(event, selectedDate) => {
-                setShowBirthDatePicker(false);
+                    {showBirthDatePicker && (
+                        <DateTimePicker
+                            value={birthDatePickerDate}
+                            mode="date"
+                            display="calendar"
+                            maximumDate={new Date()}
+                            onChange={(event, selectedDate) => {
+                                setShowBirthDatePicker(false);
 
-                if (selectedDate) {
-                    setBirthDatePickerDate(selectedDate);
+                                if (selectedDate) {
+                                    setBirthDatePickerDate(selectedDate);
 
-                    const day = String(selectedDate.getDate()).padStart(2, '0');
-                    const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
-                    const year = selectedDate.getFullYear();
+                                    const day = String(selectedDate.getDate()).padStart(2, '0');
+                                    const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+                                    const year = selectedDate.getFullYear();
 
-                    const formattedDate = `${day}/${month}/${year}`;
+                                    const formattedDate = `${day}/${month}/${year}`;
 
-                    updateField('birthDate', formattedDate);
-                    setBirthDateError(validateBirthDate(formattedDate));
-                }
-            }}
-        />
-    )}
-</View>
+                                    updateField('birthDate', formattedDate);
+                                    setBirthDateError(validateBirthDate(formattedDate));
+                                }
+                            }}
+                        />
+                    )}
+                </View>
 
                 <View style={styles.inputGroup}>
                     <Text style={styles.label}>Sexo</Text>
