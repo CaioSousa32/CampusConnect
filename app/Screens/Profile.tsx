@@ -846,17 +846,17 @@ const styles = StyleSheet.create({
         backgroundColor: '#e8f5e9',
     },
     loadingText: {
-        marginTop: 12,
+        marginTop: RFValue(10),
         color: '#35672D',
     },
     header: {
-        height: 100,
+        height: RFValue(90),
         backgroundColor: '#35672D',
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        paddingHorizontal: 20,
-        paddingTop: 30,
+        paddingHorizontal: RFValue(15),
+        paddingTop: RFValue(24),
         position: 'relative',
     },
     headerTitle: {
@@ -866,7 +866,7 @@ const styles = StyleSheet.create({
         textAlign: 'center',
     },
     content: {
-        padding: 20,
+        padding: RFValue(15),
         paddingBottom: 40,
     },
     avatarSection: {
