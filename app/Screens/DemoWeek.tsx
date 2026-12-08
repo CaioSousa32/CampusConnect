@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, Text, FlatList, StyleSheet, SafeAreaView, ScrollView, Image, ImageBackground } from 'react-native';
+import { View, Text, FlatList, StyleSheet, SafeAreaView, ScrollView, Image, ImageBackground, Pressable, Linking } from 'react-native';
 import { getFirestore, collection, query, onSnapshot } from '@react-native-firebase/firestore';
 import BackButton from "@/components/BackButton2";
 import { RFValue } from 'react-native-responsive-fontsize';
@@ -11,6 +11,7 @@ const JogoIcon = require('../../assets/images/DemoW/Jogos.png');
 const AtividadeIcon = require('../../assets/images/DemoW/Atividades.png');
 const BackgroundImage = require('../../assets/images/DemoW/Background.png');
 const HeaderImage = require('../../assets/images/DemoW/Header.png');
+const ComoChegarIcon = require('../../assets/images/DemoW/ComoChegar.png');
 
 const getIcon = (categoria: string) => {
     switch (categoria) {
@@ -88,6 +89,21 @@ const getEventoFocoIndex = (eventos: Evento[]) => {
 
 const CARD_WIDTH = 230;  // largura do card do evento
 const CARD_MARGIN_RIGHT = 12; // marginRight do estilo
+
+const BotaoComoChegar = () => {
+    return (
+        <Pressable
+            style={styles.botaoComoChegar}
+            onPress={() => Linking.openURL('https://demoweek2026.vercel.app/')}
+        >
+            <Image
+                source={ComoChegarIcon}
+                style={styles.imagemComoChegar}
+                resizeMode="contain"
+            />
+        </Pressable>
+    );
+};
 
 const DemoWeekScreen = () => {
     const [eventos, setEventos] = useState<Evento[]>([]);
@@ -205,6 +221,8 @@ const DemoWeekScreen = () => {
                 <ScrollView>
                     <View style={styles.headerContainer}>
                         <Image source={HeaderImage} style={styles.headerImage} />
+
+                        <BotaoComoChegar />
                     </View>
 
                     {categorias.map((categoria) => {
@@ -264,6 +282,7 @@ const styles = StyleSheet.create({
     },
     headerContainer: {
         alignItems: 'center',
+        position: 'relative',
     },
     headerImage: {
         width: "100%",
@@ -348,6 +367,17 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         paddingLeft: RFValue(4),
         color: '#fff',
+    },
+    botaoComoChegar: {
+        position: 'absolute',
+        top: RFValue(40),
+        right: RFValue(8),
+        zIndex: 10,
+    },
+
+    imagemComoChegar: {
+        width: RFValue(38),
+        height: RFValue(38),
     },
 });
 
