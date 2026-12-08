@@ -15,7 +15,7 @@ const DemoWeekManager = () => {
   const router = useRouter();
 
   // Estados para data e hora agora como objetos Date
-  const [dia, setData] = useState('2026-12-21');
+  const [dia, setData] = useState('2026-12-17');
 
   const [horaInicio, setHoraInicio] = useState(new Date());
   const [showHoraInicioPicker, setShowHoraInicioPicker] = useState(false);
@@ -57,8 +57,8 @@ const DemoWeekManager = () => {
     setTitulo('');
     setMinistrante('');
     setLocal('');
-    setCategoria('Palestra');
-    setData('2026-12-21');
+    setCategoria('Atividade');
+    setData('2026-12-17');
     setHoraInicio(new Date());
     setHoraFim(new Date());
 
@@ -115,9 +115,8 @@ const DemoWeekManager = () => {
         selectedValue={dia}
         onValueChange={(itemValue) => setData(itemValue)}
       >
-        <Picker.Item label="Dia 21" value="2026-12-21" />
-        <Picker.Item label="Dia 22" value="2026-12-22" />
-        <Picker.Item label="Dia 23" value="2026-12-23" />
+        <Picker.Item label="Dia 17" value="2026-12-17" />
+        <Picker.Item label="Dia 18" value="2026-12-18" />
       </Picker>
       </View>
 

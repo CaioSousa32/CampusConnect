@@ -268,9 +268,8 @@ const DemoWeekEventos = () => {
               selectedValue={dia}
               onValueChange={(itemValue) => setDia(itemValue)}
             >
-              <Picker.Item label="Dia 21" value="2026-12-21" />
-              <Picker.Item label="Dia 22" value="2026-12-22" />
-              <Picker.Item label="Dia 23" value="2026-12-23" />
+              <Picker.Item label="Dia 17" value="2026-12-17" />
+              <Picker.Item label="Dia 18" value="2026-12-18" />
             </Picker>
           </View>
 
