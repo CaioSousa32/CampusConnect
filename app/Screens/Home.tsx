@@ -47,7 +47,7 @@ export default function HomeScreen() {
   Se você é aluno do campus, independentemente do seu curso, seja Administração, Logística, Qualidade ou qualquer outro. Sim, você pode baixar e usar o nosso app! 🚀✨
   
   🔗 Baixe o app agora mesmo: 
-  https://drive.google.com/file/d/1qnnT8aKB82pP_gu0CuLFApVelYzWGzm7/view?usp=drive_link
+  https://drive.google.com/drive/folders/11uO_ZQHb6lXatjIizyXNR4NHMaKUNIi4?usp=drive_link
   
   A equipe do Campus Connect agradece! 💚📚`;
 
