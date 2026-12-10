@@ -80,8 +80,8 @@ export default function StudentLogin() {
             <Text style={styles.bomDiaText}>Bem-vindo!</Text>
 
             <Text style={styles.textoInput}>
-              Entre com sua conta Google para acessar os recursos exclusivos
-              para estudantes.
+              Entre com sua conta Google para acessar recursos exclusivos para estudantes.{"\n"}
+              Qualquer conta Google pode ser utilizada, não precisa ser institucional do IFPE.
             </Text>
 
             {/* Botão Google */}
