@@ -439,6 +439,20 @@ const handleProgramacaoClick = async () => {
   );
 };
 
+const verificarLoginAntesDeMostrarEmBreve = () => {
+  const user = getAuth().currentUser;
+
+  if (!user) {
+    ToastAndroid.show(
+      'Você precisa fazer login para acessar esta funcionalidade',
+      ToastAndroid.SHORT
+    );
+    return;
+  }
+
+  mostrarEmBreve();
+};
+
   const menuItems = [
     {
       id: 18,
@@ -486,7 +500,7 @@ const handleProgramacaoClick = async () => {
       id: 17,
       label: 'Achados e Perdidos',
       icon: 'package-variant' as const,
-      onPress: mostrarEmBreve,
+      onPress: verificarLoginAntesDeMostrarEmBreve,
     },
     {
       id: 5,
@@ -594,7 +608,7 @@ const handleProgramacaoClick = async () => {
       id: 16,
       label: 'Aulas Agora',
       icon: 'google-classroom' as const,
-      onPress: mostrarEmBreve,
+      onPress: verificarLoginAntesDeMostrarEmBreve,
     },
     {
       id: 16,
