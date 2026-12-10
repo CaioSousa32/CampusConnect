@@ -469,6 +469,8 @@ export default function ProfileScreen() {
                 onChangeText={value => {
                     if (field === 'phone') {
                         updateField('phone', formatPhone(value));
+                    } else if (field === 'enrollment') {
+                        updateField('enrollment', value.toUpperCase());
                     } else {
                         updateField(field, value as never);
                     }
@@ -686,7 +688,7 @@ export default function ProfileScreen() {
 
                 <Text style={styles.sectionTitle}>Informações acadêmicas</Text>
 
-                {renderInput('Matrícula', 'enrollment', 'Sua matrícula', 'numeric')}
+                {renderInput('Matrícula', 'enrollment', 'Sua matrícula')}
 
                 {renderOptions(
                     'Curso',
