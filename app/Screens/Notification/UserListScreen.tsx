@@ -1,42 +1,173 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, FlatList, ActivityIndicator, StyleSheet, BackHandler } from 'react-native';
-import { getFirestore, collection, onSnapshot, orderBy, query } from '@react-native-firebase/firestore';
+import { getFirestore, collection, getDocs, orderBy, query, where, Timestamp } from '@react-native-firebase/firestore';
 import BackButton from '@/components/BackButton';
 import { RFValue } from 'react-native-responsive-fontsize';
 import { useRouter } from 'expo-router';
 import { Feather, MaterialIcons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const db = getFirestore();
+
+const USERS_CACHE_KEY = '@campusconnect_users_cache';
+const USERS_LAST_SYNC_KEY = '@campusconnect_users_last_sync';
 
 const UserListScreen = () => {
   const [users, setUsers] = useState<{ id: string; model: string; createdAt: Date }[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-    useEffect(() => {
-      const backAction = () => {
-        router.push('/Screens/RestrictedAccess');
-        return true;
-      };
-      const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
-      return () => backHandler.remove();
-    }, []);
+  useEffect(() => {
+    const backAction = () => {
+      router.push('/Screens/RestrictedAccess');
+      return true;
+    };
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+    return () => backHandler.remove();
+  }, []);
 
   useEffect(() => {
-    const q = query(collection(db, 'users'), orderBy('createdAt', 'desc'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const userList = snapshot.docs.map(doc => ({
-        id: doc.id,
-        model: doc.data().model || 'Modelo desconhecido',
-        createdAt: doc.data().createdAt?.toDate(),
-      }));
-      setUsers(userList);
-      setLoading(false);
-    }, (error) => {
-      console.error('Erro ao escutar usuários:', error);
-      setLoading(false);
-    });
-    return () => unsubscribe();
+    let isMounted = true;
+
+    const loadUsers = async () => {
+      try {
+        // 1. Recupera os usuários armazenados localmente
+        const cachedData = await AsyncStorage.getItem(USERS_CACHE_KEY);
+        const lastSync = await AsyncStorage.getItem(USERS_LAST_SYNC_KEY);
+
+        let cachedUsers: {
+          id: string;
+          model: string;
+          createdAt: Date;
+        }[] = [];
+
+        if (cachedData) {
+          const parsed = JSON.parse(cachedData);
+
+          cachedUsers = parsed.map((user: any) => ({
+            ...user,
+            createdAt: user.createdAt
+              ? new Date(user.createdAt)
+              : new Date(0),
+          }));
+
+          if (isMounted) {
+            setUsers(cachedUsers);
+            setLoading(false);
+          }
+        }
+
+        // 2. Primeira consulta: baixa todos os usuários
+        if (!lastSync) {
+          const syncStartedAt = new Date();
+
+          const q = query(
+            collection(db, 'users'),
+            orderBy('createdAt', 'desc')
+          );
+
+          const snapshot = await getDocs(q);
+
+          const userList = snapshot.docs.map(doc => ({
+            id: doc.id,
+            model: doc.data().model || 'Modelo desconhecido',
+            createdAt: doc.data().createdAt?.toDate() || new Date(0),
+          }));
+
+          if (!isMounted) return;
+
+          setUsers(userList);
+
+          await AsyncStorage.setItem(
+            USERS_CACHE_KEY,
+            JSON.stringify(
+              userList.map(user => ({
+                ...user,
+                createdAt: user.createdAt.toISOString(),
+              }))
+            )
+          );
+
+          await AsyncStorage.setItem(
+            USERS_LAST_SYNC_KEY,
+            syncStartedAt.toISOString()
+          );
+
+          return;
+        }
+
+        // 3. Próximas consultas: busca somente registros recentes
+        const syncStartedAt = new Date();
+
+        // Margem de segurança para evitar perder cadastros
+        // realizados durante uma sincronização anterior.
+        const lastSyncDate = new Date(lastSync);
+        const queryStartDate = new Date(
+          lastSyncDate.getTime() - 60 * 1000
+        );
+
+        const q = query(
+          collection(db, 'users'),
+          where(
+            'createdAt',
+            '>=',
+            Timestamp.fromDate(queryStartDate)
+          ),
+          orderBy('createdAt', 'asc')
+        );
+
+        const snapshot = await getDocs(q);
+
+        // 4. Junta os novos registros com os já armazenados
+        const usersMap = new Map(
+          cachedUsers.map(user => [user.id, user])
+        );
+
+        snapshot.docs.forEach(doc => {
+          usersMap.set(doc.id, {
+            id: doc.id,
+            model: doc.data().model || 'Modelo desconhecido',
+            createdAt: doc.data().createdAt?.toDate() || new Date(0),
+          });
+        });
+
+        const updatedUsers = Array.from(usersMap.values())
+          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+        if (!isMounted) return;
+
+        setUsers(updatedUsers);
+
+        // 5. Atualiza o cache e a data da sincronização
+        await AsyncStorage.setItem(
+          USERS_CACHE_KEY,
+          JSON.stringify(
+            updatedUsers.map(user => ({
+              ...user,
+              createdAt: user.createdAt.toISOString(),
+            }))
+          )
+        );
+
+        await AsyncStorage.setItem(
+          USERS_LAST_SYNC_KEY,
+          syncStartedAt.toISOString()
+        );
+
+      } catch (error) {
+        console.error('Erro ao consultar usuários:', error);
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadUsers();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   if (loading) {
@@ -52,7 +183,7 @@ const UserListScreen = () => {
     <View style={styles.container}>
       <BackButton destination="/Screens/RestrictedAccess" />
       <Text style={styles.title}>Lista de Usuários</Text>
-            <View style={styles.separator} />
+      <View style={styles.separator} />
       <Text style={styles.subtitle}>Total: {users.length}</Text>
       <FlatList
         data={users}
