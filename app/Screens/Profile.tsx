@@ -377,7 +377,7 @@ export default function ProfileScreen() {
                 name: user.displayName || '',
                 email: user.email || '',
                 displayName: profile.displayName.trim(),
-                enrollment: profile.enrollment.trim(),
+                enrollment: profile.enrollment.trim().toUpperCase(),
                 course: profile.course.trim(),
                 period: profile.period.trim(),
                 shift: profile.shift.trim(),
@@ -469,8 +469,6 @@ export default function ProfileScreen() {
                 onChangeText={value => {
                     if (field === 'phone') {
                         updateField('phone', formatPhone(value));
-                    } else if (field === 'enrollment') {
-                        updateField('enrollment', value.toUpperCase());
                     } else {
                         updateField(field, value as never);
                     }
